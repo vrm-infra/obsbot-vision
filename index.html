@@ -4,21 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>ObsVision - unofficial OBSBOT Meet SE controls for Linux, in your browser</title>
-  <meta name="description" content="ObsVision is an unofficial web page to control the OBSBOT Meet SE webcam on Linux: zoom, focus, exposure, white balance, and with a small helper auto framing, HDR and gestures. Not affiliated with OBSBOT.">
+  <title>ObsVision - webcam controls for Linux, in your browser. Extras for OBSBOT Meet SE.</title>
+  <meta name="description" content="ObsVision - webcam controls for Linux, in your browser. Extras for OBSBOT Meet SE. Unofficial. Not affiliated with OBSBOT.">
   <link rel="canonical" href="https://vrm-infra.github.io/obsbot-vision/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ObsVision">
-  <meta property="og:title" content="ObsVision - unofficial OBSBOT Meet SE controls for Linux">
-  <meta property="og:description" content="Control the OBSBOT Meet SE in your browser on Linux. Unofficial, not affiliated with OBSBOT.">
+  <meta property="og:title" content="ObsVision - webcam controls for Linux">
+  <meta property="og:description" content="ObsVision - webcam controls for Linux, in your browser. Extras for OBSBOT Meet SE.">
   <meta property="og:url" content="https://vrm-infra.github.io/obsbot-vision/">
   <meta property="og:image" content="https://vrm-infra.github.io/obsbot-vision/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The ObsVision control page in dark mode with the camera setup screen.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="ObsVision - unofficial OBSBOT Meet SE controls for Linux">
-  <meta name="twitter:description" content="Control the OBSBOT Meet SE in your browser on Linux. Unofficial, not affiliated with OBSBOT.">
+  <meta name="twitter:title" content="ObsVision - webcam controls for Linux">
+  <meta name="twitter:description" content="ObsVision - webcam controls for Linux, in your browser. Extras for OBSBOT Meet SE.">
   <meta name="twitter:image" content="https://vrm-infra.github.io/obsbot-vision/og.png">
   <meta name="twitter:image:alt" content="The ObsVision control page in dark mode with the camera setup screen.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -409,6 +409,8 @@
 
     /* Browser mode: a control with no browser equivalent is dimmed and says why on hover or focus. */
     .ctl[hidden], .ctl-section[hidden], .spec-item[hidden], .hw-notes[hidden] { display: none; }
+    /* A camera shows only the controls it has: absent ones, and categories left empty, are hidden. */
+    .cat-card[hidden], .seg-btn[hidden], .quick-dock[hidden], .quick-tile[hidden], .rail-btn[hidden], .swipe-nav[hidden] { display: none; }
     [data-helper-only="true"] { opacity: 0.5; transition: opacity 150ms ease; }
     [data-helper-only="true"]:hover,
     [data-helper-only="true"]:focus-visible { opacity: 0.72; }
@@ -1696,20 +1698,43 @@
       color: var(--ink-muted);
     }
 
-    .vp-select {
-      pointer-events: auto;
-      max-width: 190px;
-      padding: 5px 10px;
-      border-radius: var(--r-pill);
-      background: rgba(7, 16, 32, 0.78);
-      border: 1px solid rgba(164, 198, 245, 0.22);
-      color: #E5EFFC;
-      font-size: 0.75rem;
-      cursor: pointer;
+    /* Camera picker: a chip like the quality picker, shown only with two or more cameras. */
+    .vp-camera {
+      max-width: 220px;
+      min-width: 0;
     }
 
-    .vp-select[hidden] {
+    .vp-camera[hidden] {
       display: none;
+    }
+
+    .vp-camera #vp-camera-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .vp-camera .vp-camera-ico {
+      width: 13px;
+      height: 13px;
+      flex: none;
+    }
+
+    /* Phones: the chip shows only its icon, so the chips keep one row under the demo note. */
+    @media (max-width: 640px) {
+      .vp-camera #vp-camera-text {
+        display: none;
+      }
+    }
+
+    .camera-pop .qp-res span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .camera-pop .qp-res small {
+      flex: none;
     }
 
     /* =====================================================================
@@ -3510,7 +3535,7 @@
             <h1 class="brand-name">ObsVision</h1>
             <span class="brand-fw" id="hdr-fw"></span>
           </div>
-          <p class="brand-sub">Unofficial · for OBSBOT Meet SE</p>
+          <p class="brand-sub">Unofficial · webcam controls</p>
         </div>
       </div>
 
@@ -3669,7 +3694,7 @@
 
                 <div class="fallback-content">
                   <p class="fallback-title" id="fallback-title">Preview paused</p>
-                  <p class="fallback-text" id="fallback-text">Allow browser camera access to view the live OBSBOT Meet SE feed.</p>
+                  <p class="fallback-text" id="fallback-text">Allow browser camera access to view the live camera feed.</p>
                   <button type="button" class="vp-btn" id="btn-retry-cam">Start preview</button>
                 </div>
               </div>
@@ -3743,8 +3768,8 @@
 
                   <!-- 2. Tagline / State Heading -->
                   <div class="wl-copy">
-                    <h2 class="wl-headline" id="wl-headline">Control your OBSBOT&nbsp;Meet&nbsp;SE in the browser.</h2>
-                    <p class="wl-detail" id="wl-detail" hidden></p>
+                    <h2 class="wl-headline" id="wl-headline">Control your webcam in the browser.</h2>
+                    <p class="wl-detail" id="wl-detail">Extra features for OBSBOT Meet SE: auto framing, HDR, gestures, audio.</p>
                   </div>
 
                   <!-- 3. Single Primary Action -->
@@ -3768,7 +3793,7 @@
                         <span class="wl-divider-bindu"></span>
                         <span class="wl-divider-line"></span>
                       </div>
-                      <p class="wl-helper-note">Auto framing, HDR, gestures, and audio need the free Linux helper:</p>
+                      <p class="wl-helper-note">Every camera control and the OBSBOT extras need the free Linux helper:</p>
                       <div class="wl-cmd-box">
                         <span class="wl-cmd-prompt" aria-hidden="true">$</span>
                         <code class="wl-cmd-code" id="wl-cmd-code" tabindex="0">curl -fsSL https://vrm-infra.github.io/obsbot-vision/install.sh | sh</code>
@@ -3815,7 +3840,7 @@
                         <span class="wl-full-dot" aria-hidden="true"></span>
                         <span class="wl-full-title">Full mode</span>
                         <span class="wl-full-sep" aria-hidden="true">-</span>
-                        <span class="wl-full-meta">Linux helper ready (auto framing, HDR, gestures, audio)</span>
+                        <span class="wl-full-meta">Linux helper ready (every camera control)</span>
                       </div>
                     </div>
                   </div>
@@ -3845,9 +3870,12 @@
                     <span id="vp-quality-text">1080p · 30 fps</span>
                     <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </button>
+                  <button type="button" class="vp-chip vp-chip-btn vp-camera" id="vp-camera" aria-haspopup="dialog" aria-expanded="false" aria-controls="camera-pop" aria-label="Camera" hidden>
+                    <svg class="vp-camera-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.8" y="4.2" width="9" height="7.6" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M10.8 7.1 14.2 5v6l-3.4-2.1" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                    <span id="vp-camera-text">Camera</span>
+                    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
                 </div>
-                <label class="sr-only" for="cam-select">Video device</label>
-                <select id="cam-select" class="vp-select" hidden></select>
               </div>
             </div>
           </div>
@@ -3855,7 +3883,7 @@
 
         <!-- Always 1-tap Quick Dock + Profiles -->
         <div class="stage-strip">
-          <div class="quick-dock" role="group" aria-label="Quick camera toggles">
+          <div class="quick-dock" id="quick-dock" role="group" aria-label="Quick camera toggles">
             <button type="button" class="quick-tile" id="quick-framing" aria-pressed="false">
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M3.5 7V4.5a1 1 0 0 1 1-1H7M13 3.5h2.5a1 1 0 0 1 1 1V7M16.5 13v2.5a1 1 0 0 1-1 1H13M7 16.5H4.5a1 1 0 0 1-1-1V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -3917,7 +3945,7 @@
           </div>
 
           <aside class="helper-hint" id="helper-hint" aria-label="ObsVision helper" hidden>
-            <p class="helper-hint-text">Browser mode shows the controls this camera offers the browser. For auto framing, HDR, gestures, audio and profiles, install the ObsVision helper:</p>
+            <p class="helper-hint-text">Browser mode shows the controls this camera offers the browser. For every driver control, profiles, and the OBSBOT Meet SE extras (auto framing, HDR, gestures, audio), install the ObsVision helper:</p>
             <div class="helper-hint-cmd">
               <code id="helper-cmd">curl -fsSL https://vrm-infra.github.io/obsbot-vision/install.sh | sh</code>
               <button type="button" class="btn-ghost" id="btn-copy-cmd">Copy</button>
@@ -4223,6 +4251,7 @@
                           <button type="button" class="seg-btn" data-seg="antiflicker" data-val="off" aria-pressed="false">Off</button>
                           <button type="button" class="seg-btn" data-seg="antiflicker" data-val="50" aria-pressed="true">50 Hz</button>
                           <button type="button" class="seg-btn" data-seg="antiflicker" data-val="60" aria-pressed="false">60 Hz</button>
+                          <button type="button" class="seg-btn" data-seg="antiflicker" data-val="auto" aria-pressed="false" hidden>Auto</button>
                         </div>
                         <p class="ctl-err" hidden></p>
                       </div>
@@ -4331,6 +4360,18 @@
                           </div>
                         </div>
                         <input type="range" class="dial-slider" id="ctl-hue" min="0" max="100" step="1" value="50">
+                        <p class="ctl-err" hidden></p>
+                      </div>
+
+                      <div class="ctl" data-ctl="gamma" hidden>
+                        <div class="ctl-head">
+                          <label class="ctl-label" for="ctl-gamma">Gamma</label>
+                          <div class="ctl-meta">
+                            <span class="ctl-val" id="val-gamma">100</span>
+                            <span class="ctl-state" aria-hidden="true"></span>
+                          </div>
+                        </div>
+                        <input type="range" class="dial-slider" id="ctl-gamma" min="72" max="500" step="1" value="100">
                         <p class="ctl-err" hidden></p>
                       </div>
 
@@ -4636,7 +4677,7 @@
             </article>
           </div>
 
-          <p class="site-note" id="site-note">ObsVision is an independent, unofficial project. It is not affiliated with, endorsed by or supported by OBSBOT. OBSBOT and Meet SE are trademarks of their owners, named here only to say which camera this works with.</p>
+          <p class="site-note" id="site-note">ObsVision is an independent, unofficial project. It is not affiliated with, endorsed by or supported by OBSBOT. OBSBOT and Meet SE are trademarks of their owners, named here only to say which camera the extras are for.</p>
         </div>
       </section>
     </main>
@@ -4657,6 +4698,13 @@
     <p class="qp-note">Applies to this page's preview only. Each app picks its own rate.</p>
   </div>
 
+  <div id="camera-pop" class="quality-pop camera-pop" role="dialog" aria-label="Camera" hidden>
+    <div>
+      <p class="qp-title">Camera</p>
+      <div class="qp-list" id="cp-list" role="radiogroup" aria-label="Camera"></div>
+    </div>
+  </div>
+
   <!-- Accessible Toast Region -->
   <div id="toast-region" class="toast-region" role="region" aria-label="Notifications"></div>
   <div id="toast-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
@@ -4669,9 +4717,11 @@
          1. Camera Adapter: the helper API, the browser's own controls, or the ?mock demo
          =================================================================== */
       const api = (() => {
-        // ?mock is the demo (every OBSBOT feature, simulated); ?mock=browser is the demo of browser mode.
+        // ?mock is the demo of the helper with an OBSBOT Meet SE (every feature, simulated); ?mock=webcam is the
+        // helper with a plain webcam; ?mock=two has both cameras (the camera picker shows); ?mock=browser is browser mode.
         const query = new URLSearchParams(location.search);
-        const mockKind = query.has('mock') ? (query.get('mock') === 'browser' ? 'browser' : 'helper') : null;
+        const MOCK_KINDS = { browser: 'browser', webcam: 'webcam', two: 'two' };
+        const mockKind = query.has('mock') ? (MOCK_KINDS[query.get('mock')] || 'helper') : null;
         const isMock = mockKind !== null;
 
         const mockState = {
@@ -4735,6 +4785,39 @@
         const clone = (v) => JSON.parse(JSON.stringify(v));
         const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
+        // The plain webcam of ?mock=webcam and ?mock=two: a typical UVC control set. It has no zoom, pan or tilt, so its
+        // Framing category is empty, and no OBSBOT extras. Ranges are [min, max, step]; defaults are the driver's.
+        const webcamState = {
+          device: '/dev/video2',
+          card: 'HD Webcam: HD Webcam',
+          controls: {
+            brightness: 8, contrast: 32, saturation: 70, hue: 0, gamma: 100, gain: 0, sharpness: 3, backlight_compensation: 1,
+            white_balance_automatic: 1, white_balance_temperature: 4600, power_line_frequency: 1,
+            auto_exposure: 3, exposure_time_absolute: 157, focus_automatic_continuous: 1, focus_absolute: 68,
+          },
+        };
+        const WEBCAM_RANGES = {
+          brightness: [-64, 64, 1], contrast: [0, 64, 1], saturation: [0, 128, 1], hue: [-40, 40, 1], gamma: [72, 500, 1],
+          gain: [0, 100, 1], sharpness: [0, 6, 1], backlight: [0, 2, 1], white_balance: [2800, 6500, 10], exposure: [1, 5000, 1],
+          focus: [0, 1023, 1],
+        };
+        const WEBCAM_DEFAULTS = {
+          brightness: 0, contrast: 32, saturation: 64, hue: 0, gamma: 100, gain: 0, sharpness: 3, backlight: 1,
+          white_balance_mode: 'auto', white_balance: 4600, antiflicker: '50', exposure_mode: 'auto', exposure: 157,
+          focus_mode: 'auto', focus: 68,
+        };
+        const WEBCAM_FEATURES = new Set(['focus_mode', 'focus', 'exposure_mode', 'exposure', 'gain', 'backlight', 'antiflicker',
+          'white_balance_mode', 'white_balance', 'brightness', 'contrast', 'saturation', 'hue', 'gamma', 'sharpness']);
+
+        // The demo cameras, in `obsbot list` order. Which ones exist depends on ?mock.
+        const MOCK_CAMS = [
+          { path: '/dev/video0', name: 'OBSBOT Meet SE', usb_id: '3564:fefe', extras: true, state: mockState, profiles: mockProfiles },
+          { path: '/dev/video2', name: 'HD Webcam', usb_id: '1bcf:28c4', extras: false, state: webcamState, profiles: { 'Desk-Lamp': { brightness: 20 } } },
+        ];
+        const mockCams = mockKind === 'webcam' ? [MOCK_CAMS[1]] : mockKind === 'two' ? MOCK_CAMS : [MOCK_CAMS[0]];
+        let camSel = null; // the ?camera= of every helper request; null is the helper's default camera
+        const mockCam = () => mockCams.find((c) => c.path === camSel) || mockCams.find((c) => c.extras) || mockCams[0];
+
         // The demo camera's recommended defaults, in the order `obsbot reset` writes them (framing first).
         const MOCK_RESET = {
           framing() {
@@ -4767,7 +4850,33 @@
           },
         };
 
+        const OBSBOT_COMMANDS = ['framing', 'mirror', 'hdr', 'sleep', 'wake', 'auto-sleep', 'led', 'gesture', 'audio'];
+
+        // A reset of the plain webcam: every feature of the category back to its driver default.
+        function resetWebcam(cat) {
+          const group = { framing: 'Framing', light: 'Focus & Light', color: 'Color', gestures: 'Gestures', audio: 'Microphone' }[cat];
+          if (!group) throw new Error(`invalid value '${cat}' for '<TARGET>'`);
+          const feats = mockFeatures().filter((f) => f.group === group && f.default !== null);
+          if (!feats.length) throw new Error(`HD Webcam has no ${cat} settings to reset`);
+          // Stored manual values first, then the modes, as `obsbot reset` writes them.
+          for (const f of feats.sort((a, b) => a.id.endsWith('_mode') - b.id.endsWith('_mode'))) {
+            const c = webcamState.controls;
+            const key = { gain: 'gain', backlight: 'backlight_compensation', white_balance: 'white_balance_temperature',
+              exposure: 'exposure_time_absolute', focus: 'focus_absolute' }[f.id] || f.id;
+            if (f.id === 'white_balance_mode') c.white_balance_automatic = f.default === 'auto' ? 1 : 0;
+            else if (f.id === 'exposure_mode') c.auto_exposure = f.default === 'auto' ? 3 : 1;
+            else if (f.id === 'focus_mode') c.focus_automatic_continuous = f.default === 'auto' ? 1 : 0;
+            else if (f.id === 'antiflicker') c.power_line_frequency = ['off', '50', '60', 'auto'].indexOf(f.default);
+            else c[key] = f.default;
+          }
+        }
+
         function applyMockCommand(cmd, args) {
+          const cam = mockCam();
+          if (!cam.extras && OBSBOT_COMMANDS.includes(cmd)) {
+            throw new Error(`${cam.name} has no OBSBOT extras: this setting needs an OBSBOT Meet SE`);
+          }
+          if (!cam.extras) return applyWebcamCommand(cmd, args);
           const c = mockState.controls;
           const on = (v) => v === 'on';
           switch (cmd) {
@@ -4830,6 +4939,7 @@
               break;
             }
             case 'antiflicker':
+              if (args[0] === 'auto') throw new Error('power_line_frequency: set 3: Invalid argument (os error 22)');
               c.power_line_frequency = args[0] === '50' ? 1 : args[0] === '60' ? 2 : 0;
               break;
             case 'sleep':
@@ -4903,6 +5013,73 @@
           }
         }
 
+        // The plain webcam: the standard commands only, within its driver ranges.
+        function applyWebcamCommand(cmd, args) {
+          const c = webcamState.controls;
+          const fit = (id, v, ctrl) => {
+            const [min, max, step] = WEBCAM_RANGES[id];
+            const n = Number(v);
+            if (!Number.isFinite(n) || n < min || n > max || (n - min) % step !== 0) {
+              throw new Error(`${ctrl}: ${v} is out of range ${min}..${max}`);
+            }
+            return n;
+          };
+          switch (cmd) {
+            case 'zoom':
+            case 'ptz':
+              throw new Error('zoom_absolute: not supported (Invalid argument (os error 22))');
+            case 'focus':
+              if (args[0] === 'auto') c.focus_automatic_continuous = 1;
+              else if (args[0] === 'manual') {
+                c.focus_absolute = fit('focus', args[1], 'focus_absolute');
+                c.focus_automatic_continuous = 0;
+              } else throw new Error('HD Webcam has no OBSBOT extras: this setting needs an OBSBOT Meet SE');
+              break;
+            case 'exposure':
+              if (args[0] === 'auto') c.auto_exposure = 3; // aperture priority: the only automatic mode of this menu
+              else if (args[0] === 'manual') {
+                c.exposure_time_absolute = fit('exposure', args[1], 'exposure_time_absolute');
+                c.auto_exposure = 1;
+              } else throw new Error('HD Webcam has no OBSBOT extras: this setting needs an OBSBOT Meet SE');
+              break;
+            case 'wb':
+              if (args[0] === 'auto') c.white_balance_automatic = 1;
+              else {
+                c.white_balance_temperature = fit('white_balance', args[0], 'white_balance_temperature');
+                c.white_balance_automatic = 0;
+              }
+              break;
+            case 'image': {
+              const map = { '--brightness': 'brightness', '--contrast': 'contrast', '--saturation': 'saturation', '--hue': 'hue',
+                '--sharpness': 'sharpness', '--gamma': 'gamma', '--gain': 'gain', '--backlight': 'backlight' };
+              for (let i = 0; i < args.length; i += 2) {
+                const id = map[args[i]];
+                if (!id) throw new Error(`unexpected argument '${args[i]}' found`);
+                c[id === 'backlight' ? 'backlight_compensation' : id] = fit(id, args[i + 1], id);
+              }
+              break;
+            }
+            case 'antiflicker':
+              if (args[0] === 'auto') throw new Error('power_line_frequency: set 3: Invalid argument (os error 22)');
+              c.power_line_frequency = args[0] === '50' ? 1 : args[0] === '60' ? 2 : 0;
+              break;
+            case 'reset':
+              for (const cat of args[0] === 'all' ? ['light', 'color'] : [args[0]]) resetWebcam(cat);
+              break;
+            case 'profile': {
+              const [action, name] = args;
+              if (!name || !/^[a-zA-Z0-9_-]+$/.test(name)) throw new Error('Use letters, digits, hyphens, or underscores.');
+              const store = MOCK_CAMS[1].profiles;
+              if (action === 'save') store[name] = { ...c };
+              else if (!store[name]) throw new Error(`Profile "${name}" was not found.`);
+              else Object.assign(c, store[name]);
+              break;
+            }
+            default:
+              throw new Error(`unknown feature "${cmd}"`);
+          }
+        }
+
         // The same shape as GET /api/features, built from a status object `s` (the shape of GET /api/status)
         // and the slider ranges `R` ([min, max, step] by feature id). The demo and the browser adapter both use it.
         const DEFAULT_RANGES = {
@@ -4911,9 +5088,16 @@
           hue: [0, 100, 1], sharpness: [0, 100, 1], gain: [1, 128, 1], backlight: [0, 18, 1], gesture_zoom_ratio: [100, 400, 1],
         };
 
-        function buildFeatures(s, R = DEFAULT_RANGES) {
+        // The features only a camera with the OBSBOT extension unit has.
+        const EXTRAS_ONLY = new Set(['framing', 'mirror', 'face_focus', 'face_exposure', 'hdr', 'gesture_framing', 'gesture_framing_mode',
+          'gesture_zoom', 'gesture_zoom_ratio', 'noise_reduction', 'audio_agc', 'audio_distance', 'mic_in_sleep', 'power', 'auto_sleep', 'led']);
+
+        // `opts.extras` false leaves out the OBSBOT features and rules; `opts.present` keeps only those ids;
+        // `opts.defaults` replaces the defaults (a webcam's driver values).
+        function buildFeatures(s, R = DEFAULT_RANGES, opts = {}) {
+          const { extras = true, present = null, defaults = null } = opts;
           const c = s.controls;
-          const g = s.gesture;
+          const g = s.gesture || { framing: false, framing_mode: 0, zoom: false, zoom_ratio: 200 };
           const onOff = (v) => (v ? 'on' : 'off');
           const need = (feature, test, reason, label, command, args) => ({ feature, ...test, reason, fix: { label, command, args } });
           const framingOff = need('framing', { equals: 'off' }, 'Auto framing is steering the view. Turn it off to aim manually.', 'Turn off auto framing', 'framing', ['off']);
@@ -4930,8 +5114,8 @@
           const F = 'Framing', L = 'Focus & Light', C = 'Color', G = 'Gestures', M = 'Microphone';
           const gm = ['auto', 'close-up', 'half-body', 'full-body'];
           const image = (name) => ['--' + name, '{value}'];
-          return [
-            tog('framing', F, 'framing', VAL, s.framing.startsWith('on'), 'off'),
+          const all = [
+            tog('framing', F, 'framing', VAL, String(s.framing || '').startsWith('on'), 'off'),
             tog('mirror', F, 'mirror', VAL, s.mirror, 'off'),
             sld('zoom', F, 'zoom', VAL, c.zoom_absolute, 0, [framingOff]),
             sld('pan', F, 'ptz', ['{value}', '{tilt}'], c.pan_absolute / 3600, 0, [framingOff, zoomedIn]),
@@ -4958,6 +5142,7 @@
             sld('contrast', C, 'image', image('contrast'), c.contrast, 50),
             sld('saturation', C, 'image', image('saturation'), c.saturation, 50),
             sld('hue', C, 'image', image('hue'), c.hue, 50),
+            ...(R.gamma ? [sld('gamma', C, 'image', image('gamma'), c.gamma, 100)] : []),
             sld('sharpness', C, 'image', image('sharpness'), c.sharpness, 50),
             tog('gesture_framing', G, 'gesture', ['--framing', '{value}'], g.framing, 'on'),
             seg('gesture_framing_mode', G, 'gesture', gm.map((v) => [v, v, ['--framing-mode', v]]), gm[g.framing_mode & 3], 'half-body',
@@ -4969,10 +5154,31 @@
             tog('audio_agc', M, 'audio', ['--agc', '{value}'], s.audio_agc, 'on'),
             seg('audio_distance', M, 'audio', ['near', 'standard', 'far'].map((v) => [v, v, ['--distance', v]]), s.audio_distance, 'near'),
             tog('mic_in_sleep', M, 'audio', ['--mic-in-sleep', '{value}'], s.mic_in_sleep, 'off'),
+            { id: 'power', group: 'Power', type: 'action', actions: [{ label: 'Sleep', command: 'sleep', args: [] }, { label: 'Wake', command: 'wake', args: [] }],
+              value: s.state || 'running', default: null, depends_on: [] },
+            { id: 'auto_sleep', group: 'Power', type: 'slider', min: 0, max: 3600, step: 1, command: 'auto-sleep', args: VAL,
+              value: s.auto_sleep_s ?? 0, default: 120, depends_on: [] },
+            seg('led', 'Power', 'led', ['0', '1', '2', '3'].map((v) => [v, v, [v]]), String(s.led ?? 0), '3'),
           ];
+          let list = all.filter((f) => (extras || !EXTRAS_ONLY.has(f.id)) && (!present || present.has(f.id)));
+          const ids = new Set(list.map((f) => f.id));
+          list = list.map((f) => ({
+            ...f,
+            depends_on: (f.depends_on || []).filter((r) => ids.has(r.feature) && (extras || !['framing', 'zoom'].includes(r.feature))),
+            ...(defaults && f.id in defaults ? { default: defaults[f.id] } : {}),
+          }));
+          return list;
         }
 
-        const mockFeatures = () => buildFeatures(mockState);
+        const mockFeatures = () => {
+          const cam = mockCam();
+          return cam.extras ? buildFeatures(mockState) : buildFeatures(webcamState, { ...DEFAULT_RANGES, ...WEBCAM_RANGES }, { extras: false, present: WEBCAM_FEATURES, defaults: WEBCAM_DEFAULTS });
+        };
+        const mockStatus = () => {
+          const cam = mockCam();
+          const camera = { path: cam.path, name: cam.name, usb_id: cam.usb_id, extras: cam.extras };
+          return { camera, ...clone(cam.state), device: cam.path };
+        };
 
         /* ---------------------------------------------------------------
            Helper adapter: the JSON API of `obsbot serve`. `base` is '' when this page is served by the helper
@@ -4989,15 +5195,26 @@
           return data;
         }
 
-        function helperAdapter(base, fetchFn = (...a) => fetch(...a)) {
-          const get = (path) => fetchFn(`${base}${path}`, { cache: 'no-store' }).then(parseResponse);
+        // `camera()` gives the ?camera= value of every request (null: the helper's default camera).
+        function helperAdapter(base, fetchFn = (...a) => fetch(...a), camera = () => null) {
+          const at = (path) => {
+            const cam = camera();
+            return cam === null ? `${base}${path}` : `${base}${path}?camera=${encodeURIComponent(cam)}`;
+          };
+          const get = (path) => fetchFn(at(path), { cache: 'no-store' }).then(parseResponse);
           return {
+            // A helper older than 0.2.0 has no camera list: it drives its one camera, as before.
+            async cameras() {
+              const res = await fetchFn(`${base}/api/cameras`, { cache: 'no-store' });
+              if (res.status === 404) return [];
+              return (await parseResponse(res)).cameras || [];
+            },
             status: async () => (await get('/api/status')).status,
             features: () => get('/api/features'),
             formats: async () => (await get('/api/formats')).formats || [],
             profiles: async () => (await get('/api/profiles')).profiles || [],
             async set(cmd, args = []) {
-              const res = await fetchFn(`${base}/api/${encodeURIComponent(cmd)}`, {
+              const res = await fetchFn(at(`/api/${encodeURIComponent(cmd)}`), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ args }),
@@ -5011,28 +5228,41 @@
            Demo adapter (?mock): a simulated camera with every OBSBOT feature.
            --------------------------------------------------------------- */
         const mockAdapter = {
+          async cameras() {
+            const def = mockCams.indexOf(mockCams.find((c) => c.extras) || mockCams[0]);
+            return mockCams.map((c, index) => ({ index, path: c.path, name: c.name, usb_id: c.usb_id, extras: c.extras, default: index === def }));
+          },
           async status() {
             await delay(60);
-            return clone(mockState);
+            return mockStatus();
           },
           async features() {
+            const cam = mockCam();
             return {
+              camera: mockStatus().camera,
               features: mockFeatures(),
-              unsupported: [
+              unsupported: cam.extras ? [
                 { id: 'background', label: 'Background blur and virtual background', reason: 'The camera accepts the setting, but the image does not change.' },
                 { id: 'fov', label: 'Field of view', reason: 'The camera has one fixed field of view.' },
-              ],
+              ] : [],
             };
           },
-          async formats() { return clone(MOCK_FORMATS); },
+          async formats() {
+            return mockCam().extras ? clone(MOCK_FORMATS) : clone(MOCK_FORMATS.filter((f) => f.width <= 1280).map((f) => ({ ...f, fps: f.fps.filter((r) => r <= 30) })));
+          },
           async profiles() {
             await delay(40);
-            return Object.keys(mockProfiles);
+            return Object.keys(mockCam().profiles);
           },
           async set(cmd, args = []) {
             await delay(80);
-            applyMockCommand(cmd, args);
-            return clone(mockState);
+            try {
+              applyMockCommand(cmd, args);
+            } catch (e) {
+              e.status = mockStatus();
+              throw e;
+            }
+            return mockStatus();
           },
         };
 
@@ -5149,7 +5379,6 @@
                 command: 'ev', args: ['{value}'], value: st.controls.exposure_compensation ?? 0, default: null, depends_on: [],
               });
             }
-            const obsbot = /obsbot/i.test(t.label || '');
             const defaults = { zoom: R.zoom[0], pan: 0, tilt: 0, focus_mode: 'auto', exposure_mode: 'auto', white_balance_mode: 'auto' };
             const out = [];
             for (const f of list) {
@@ -5158,15 +5387,15 @@
                 continue;
               }
               if (!present[f.id]) continue;
+              // Every camera is treated alike: no auto framing without the helper, and pan and tilt never wait for zoom.
               const rules = (f.depends_on || []).filter((r) => {
-                if (r.feature === 'framing') return false; // no auto framing without the helper
-                if (r.feature === 'zoom') return obsbot && present.zoom; // the Meet SE pans and tilts digitally
+                if (r.feature === 'framing' || r.feature === 'zoom') return false;
                 return r.feature in modes ? modes[r.feature] : true;
               });
               // A manual value is locked behind its mode only when the browser lets the page switch the mode.
               out.push({ ...f, depends_on: rules, default: f.id in defaults ? defaults[f.id] : null });
             }
-            return { features: out, unsupported: [] };
+            return { camera: { path: st.device, name: t.label || 'Camera', usb_id: '', extras: false }, features: out, unsupported: [] };
           }
 
           const near = (a, b, tol) => (typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) <= tol : a === b);
@@ -5286,6 +5515,7 @@
               }));
             },
             async profiles() { return []; },
+            async cameras() { return []; }, // the page lists the browser's own cameras
             set,
           };
         }
@@ -5364,8 +5594,12 @@
             if (kind === 'mock' && mockKind === 'browser') { impl = browser; browser.attach(fakeTrack()); }
             else if (kind === 'mock') impl = mockAdapter;
             else if (kind === 'browser') impl = browser;
-            else impl = helperAdapter(base, fetchFn);
+            else impl = helperAdapter(base, fetchFn, () => camSel);
           },
+          // The helper camera every later request goes to (a path from cameras()); null is the helper's default.
+          setCamera(sel) { camSel = sel || null; },
+          get camera() { return camSel; },
+          cameras: () => enqueue(() => impl.cameras()),
           attach: (t) => browser.attach(t),
           hasTrack: () => browser.hasTrack(),
           _browserTrack: () => browser.track(),
@@ -5464,7 +5698,12 @@
           exposure_compensation: { min: -4, max: 4, step: 1 },
           gain: { min: 1, max: 128, step: 1 },
           backlight: { min: 0, max: 18, step: 1 },
+          gamma: { min: 72, max: 500, step: 1 },
         },
+        // The helper's cameras (GET /api/cameras), the selected one's path, and whether it has the OBSBOT extras.
+        cameras: [],
+        camera: null,
+        extras: true,
         featureValues: {},
         failedRules: new Map(), // featureId -> { rule, mode: 'hard' | 'auto' }
         unlocking: new Set(),
@@ -5507,10 +5746,9 @@
         el.style.setProperty('--control-value', el.value);
       }
 
-      // The zoom scale of the Meet SE is 0 to 12 in quarter steps. A browser camera with another scale shows the raw value.
+      // The zoom scale of the Meet SE is 0 to 12 in quarter steps. Every other camera (and browser mode) shows the raw value.
       function zoomLabel(v, withStep = true) {
-        const r = state.ranges.zoom;
-        if (api.mode === 'browser' && !(r.min === 0 && r.max === 12)) return String(v);
+        if (!state.extras) return String(v);
         if (v === 0) return '1.0×';
         const x = (1 + v * 0.25).toFixed(2).replace(/\.00$/, '.0');
         return withStep ? `${x}× (${v})` : `${x}×`;
@@ -5656,7 +5894,8 @@
           setDrawerOpen(false);
         }
         if (valid === 'default' && window.innerWidth <= 640) {
-          CAT_ORDER.forEach((cat) => setCardOpen(cat, cat === 'framing'));
+          const first = CAT_ORDER.find((cat) => !$(`.cat-card[data-cat="${cat}"]`).hidden) || 'framing';
+          CAT_ORDER.forEach((cat) => setCardOpen(cat, cat === first));
         } else {
           openStackCards();
         }
@@ -5687,6 +5926,10 @@
             closeQualityPop(true);
             return;
           }
+          if (!cameraPop.hidden) {
+            closeCameraPop(true);
+            return;
+          }
           if (tipEl.dataset.open === 'true') {
             hideTooltip();
             return;
@@ -5704,7 +5947,8 @@
         const k = e.key.toLowerCase();
         if (document.documentElement.dataset.drawer === 'open' && /^[1-6]$/.test(e.key)) {
           e.preventDefault();
-          selectDrawerCat(CAT_ORDER[Number(e.key) - 1]);
+          const cat = visibleCats()[Number(e.key) - 1];
+          if (cat) selectDrawerCat(cat);
           return;
         }
         if (k === 'd') { e.preventDefault(); applyView('default'); }
@@ -6122,28 +6366,30 @@
       function updateToggleAllLabel() {
         const btn = $('#btn-toggle-all');
         if (!btn) return;
-        const allOpen = $$('.cat-card').every((c) => c.dataset.open === 'true');
+        const allOpen = $$('.cat-card:not([hidden])').every((c) => c.dataset.open === 'true');
         btn.textContent = allOpen ? 'Collapse all' : 'Expand all';
       }
 
-      $$('.cat-card').forEach((card) => {
-        const cat = card.dataset.cat;
-        const head = $('.cat-head', card);
-        head.addEventListener('click', () => {
-          const next = card.dataset.open !== 'true';
-          if (next && window.innerWidth <= 640) {
-            CAT_ORDER.forEach((c) => { if (c !== cat) setCardOpen(c, false); });
-          }
-          setCardOpen(cat, next);
-          updateToggleAllLabel();
-        });
+      // The categories the camera has (a card with no control is hidden), in order.
+      const visibleCats = () => CAT_ORDER.filter((cat) => !$(`.cat-card[data-cat="${cat}"]`).hidden);
+      // The category before or after `cat` among the visible ones, wrapping around.
+      function neighbourCat(cat, step) {
+        const cats = visibleCats();
+        const i = cats.indexOf(cat);
+        return cats[(i + step + cats.length) % cats.length] || cat;
+      }
 
-        // Build phone swipe-nav bar inside each card
-        const idx = CAT_ORDER.indexOf(cat);
-        const prevCat = CAT_ORDER[(idx - 1 + CAT_ORDER.length) % CAT_ORDER.length];
-        const nextCat = CAT_ORDER[(idx + 1) % CAT_ORDER.length];
-        const nav = $(`[data-swipe-nav="${cat}"]`, card);
-        if (nav) {
+      // The phone swipe bar of every card: previous and next visible category, one dot per visible category.
+      function buildSwipeNavs() {
+        const cats = visibleCats();
+        for (const cat of CAT_ORDER) {
+          const nav = $(`[data-swipe-nav="${cat}"]`);
+          if (!nav) continue;
+          nav.replaceChildren();
+          nav.hidden = cats.length < 2;
+          if (cats.length < 2) continue;
+          const prevCat = neighbourCat(cat, -1);
+          const nextCat = neighbourCat(cat, 1);
           const prevBtn = document.createElement('button');
           prevBtn.type = 'button';
           prevBtn.className = 'swipe-btn';
@@ -6153,7 +6399,7 @@
           const dots = document.createElement('span');
           dots.className = 'swipe-dots';
           dots.setAttribute('aria-hidden', 'true');
-          CAT_ORDER.forEach((c) => {
+          cats.forEach((c) => {
             const d = document.createElement('span');
             d.className = 'swipe-dot';
             d.dataset.current = String(c === cat);
@@ -6168,6 +6414,20 @@
 
           nav.append(prevBtn, dots, nextBtn);
         }
+      }
+
+      $$('.cat-card').forEach((card) => {
+        const cat = card.dataset.cat;
+        const head = $('.cat-head', card);
+        head.addEventListener('click', () => {
+          const next = card.dataset.open !== 'true';
+          if (next && window.innerWidth <= 640) {
+            CAT_ORDER.forEach((c) => { if (c !== cat) setCardOpen(c, false); });
+          }
+          setCardOpen(cat, next);
+          updateToggleAllLabel();
+        });
+
 
         // Touch horizontal swipe on card body (ignore sliders and compass pad)
         let sx = 0, sy = 0, tracking = false;
@@ -6184,7 +6444,7 @@
           const dx = e.changedTouches[0].clientX - sx;
           const dy = e.changedTouches[0].clientY - sy;
           if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-            switchMobileCategory(cat, dx < 0 ? nextCat : prevCat);
+            switchMobileCategory(cat, neighbourCat(cat, dx < 0 ? 1 : -1));
           }
         }, { passive: true });
       });
@@ -6201,8 +6461,10 @@
         updateToggleAllLabel();
       }
 
+      buildSwipeNavs();
+
       $('#btn-toggle-all').addEventListener('click', () => {
-        const allOpen = $$('.cat-card').every((c) => c.dataset.open === 'true');
+        const allOpen = $$('.cat-card:not([hidden])').every((c) => c.dataset.open === 'true');
         CAT_ORDER.forEach((cat) => setCardOpen(cat, !allOpen));
         updateToggleAllLabel();
       });
@@ -6218,7 +6480,6 @@
       };
       const deckGrid = $('#cards-grid');
       const deckBox = $('#settings-deck');
-      let deckCols = 0;
 
       function deckColumnCount() {
         if (document.documentElement.dataset.view === 'full') return 1;
@@ -6226,19 +6487,30 @@
         return w >= 1000 ? 3 : w >= 660 ? 2 : 1;
       }
 
+      // With every category shown the columns follow DECK_PLANS. A camera with fewer categories (a plain webcam) fills
+      // the columns in category order, row by row, so no column is empty and the order reads left to right.
+      let deckSig = '';
       function layoutDeck() {
         const n = deckColumnCount();
-        if (n === deckCols) return;
+        const shown = CAT_ORDER.filter((cat) => !$(`.cat-card[data-cat="${cat}"]`).hidden);
+        const sig = `${n}:${shown.join()}`;
+        if (sig === deckSig) return;
+        deckSig = sig;
         const focused = document.activeElement;
         const cards = Object.fromEntries(CAT_ORDER.map((cat) => [cat, $(`.cat-card[data-cat="${cat}"]`)]));
+        const plan = shown.length === CAT_ORDER.length
+          ? DECK_PLANS[n]
+          : Array.from({ length: Math.min(n, shown.length) || 1 }, (_, i) => shown.filter((_, j) => j % n === i));
+        const hiddenCats = CAT_ORDER.filter((cat) => !shown.includes(cat));
         deckGrid.replaceChildren();
-        for (const cats of DECK_PLANS[n]) {
+        plan.forEach((cats, i) => {
           const col = document.createElement('div');
           col.className = 'deck-col';
           cats.forEach((cat) => col.appendChild(cards[cat]));
+          // Hidden cards stay in the DOM (the rail and the checks reach them), at the end of the last column.
+          if (i === plan.length - 1) hiddenCats.forEach((cat) => col.appendChild(cards[cat]));
           deckGrid.appendChild(col);
-        }
-        deckCols = n;
+        });
         deckGrid.dataset.cols = String(n);
         if (focused && focused !== document.body && focused.isConnected) focused.focus({ preventScroll: true });
       }
@@ -6253,7 +6525,7 @@
       const RAIL_ORDER = [...CAT_ORDER, 'profiles'];
 
       function selectDrawerCat(cat, persist = true) {
-        if (!RAIL_ORDER.includes(cat)) cat = 'framing';
+        if (!RAIL_ORDER.includes(cat) || (cat !== 'profiles' && !visibleCats().includes(cat))) cat = visibleCats()[0] || 'device';
         state.drawerCat = cat;
         $$('.cat-card').forEach((c) => { c.dataset.sel = String(c.dataset.cat === cat); });
         drawerProfilesSlot.hidden = cat !== 'profiles';
@@ -6305,11 +6577,39 @@
         const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
         if (!step) return;
         e.preventDefault();
-        const next = RAIL_ORDER[(RAIL_ORDER.indexOf(state.drawerCat) + step + RAIL_ORDER.length) % RAIL_ORDER.length];
+        const order = [...visibleCats(), 'profiles'];
+        const next = order[(order.indexOf(state.drawerCat) + step + order.length) % order.length];
         selectDrawerCat(next);
         $(`#rail-${next}`).focus();
       });
       selectDrawerCat(storeGet('obsbot-drawer-cat') || 'framing', false);
+
+      // After the camera's controls are known: the rail, the swipe bars and the open cards follow the visible
+      // categories. Digit keys 1 to 6 pick the visible categories in order.
+      let catSig = '';
+      function refreshCategories() {
+        const cats = visibleCats();
+        const sig = cats.join();
+        if (sig === catSig) return;
+        catSig = sig;
+        for (const btn of $$('.rail-btn')) {
+          if (btn.dataset.cat === 'profiles') continue;
+          const i = cats.indexOf(btn.dataset.cat);
+          btn.hidden = i < 0;
+          btn.dataset.key = i < 0 ? '' : String(i + 1);
+          if (i < 0) btn.removeAttribute('aria-keyshortcuts');
+          else btn.setAttribute('aria-keyshortcuts', String(i + 1));
+        }
+        buildSwipeNavs();
+        layoutDeck();
+        if (state.drawerCat !== 'profiles' && !cats.includes(state.drawerCat)) selectDrawerCat(cats[0] || 'device', false);
+        // A phone in Default view keeps one card open: the first visible one if the open one went away.
+        const view = document.documentElement.dataset.view;
+        if (view === 'default' && window.innerWidth <= 640 && !cats.some((c) => $(`.cat-card[data-cat="${c}"]`).dataset.open === 'true')) {
+          setCardOpen(cats[0], true);
+        }
+        updateToggleAllLabel();
+      }
 
       function updateCardSummaries(s) {
         if (!s) return;
@@ -6319,24 +6619,32 @@
         const zoom = c.zoom_absolute ?? 0;
         const zoomTxt = zoomLabel(zoom, false);
 
+        // A summary names only what the camera has. Before the first features read, everything counts.
+        const known = state.lastFeatures ? new Set(state.lastFeatures.map((f) => f.id)) : null;
+        const has = (id) => !known || known.has(id);
+        const join = (parts, none = '') => parts.filter(Boolean).join(' · ') || none;
+
         // Framing
-        const fParts = [framingOn ? 'Auto framing' : `Zoom ${zoomTxt}`];
-        if (s.mirror) fParts.push('Mirrored');
-        $('#sum-framing').textContent = fParts.join(' · ');
+        $('#sum-framing').textContent = join([
+          framingOn && has('framing') ? 'Auto framing' : has('zoom') ? `Zoom ${zoomTxt}` : '',
+          s.mirror && has('mirror') ? 'Mirrored' : '',
+        ], has('pan') ? 'Aim' : '');
 
         // Focus & Light
         const focusAuto = (c.focus_automatic_continuous ?? 1) !== 0;
         const expManual = (c.auto_exposure ?? 0) === 1;
-        const lParts = [
-          focusAuto ? 'Auto focus' : `Focus ${c.focus_absolute ?? 50}`,
-          expManual ? 'Manual exp' : 'Auto exp',
-        ];
-        if (s.hdr) lParts.push('HDR');
-        $('#sum-light').textContent = lParts.join(' · ');
+        $('#sum-light').textContent = join([
+          has('focus_mode') ? (focusAuto ? 'Auto focus' : `Focus ${c.focus_absolute ?? 50}`) : has('focus') ? `Focus ${c.focus_absolute ?? 50}` : '',
+          has('exposure_mode') ? (expManual ? 'Manual exp' : 'Auto exp') : '',
+          s.hdr && has('hdr') ? 'HDR' : '',
+        ], has('gain') ? `Gain ${c.gain}` : '');
 
         // Color
         const wbAuto = (c.white_balance_automatic ?? 1) !== 0;
-        $('#sum-color').textContent = `${wbAuto ? 'Auto WB' : `${c.white_balance_temperature ?? 4800} K`} · Bright ${c.brightness ?? 50}`;
+        $('#sum-color').textContent = join([
+          has('white_balance_mode') ? (wbAuto ? 'Auto WB' : `${c.white_balance_temperature ?? 4800} K`) : has('white_balance') ? `${c.white_balance_temperature} K` : '',
+          has('brightness') ? `Bright ${c.brightness ?? 50}` : '',
+        ]);
 
         // Gestures
         const gParts = [];
@@ -6353,10 +6661,11 @@
         const ledNames = ['Off', 'Low', 'Medium', 'Bright'];
         $('#sum-device').textContent = `${s.state === 'asleep' ? 'Asleep' : 'Awake'} · LED ${ledNames[s.led ?? 0] || 'Off'}`;
 
-        // The cards the browser cannot drive say so.
+        // The cards the browser cannot drive say so. A camera without the extras names itself on the Device card.
         if (api.mode === 'browser') {
           for (const cat of ['gestures', 'audio', 'device']) $(`#sum-${cat}`).textContent = NEEDS_HELPER_TEXT;
         }
+        if (!state.extras && !(api.mode === 'browser' && browserObsbot())) $('#sum-device').textContent = (s.camera && s.camera.name) || s.card || 'Camera';
 
         // Full view shows the summary in the slim row above the controls.
         for (const note of $$('.cat-bar-note')) note.textContent = $(`#sum-${note.closest('.cat-card').dataset.cat}`).textContent;
@@ -6424,7 +6733,7 @@
         $('#ctl-hdr').checked = !!s.hdr;
         setSlider('#ctl-gain', '#val-gain', c.gain ?? 10, String);
         setSlider('#ctl-backlight', '#val-backlight', c.backlight_compensation ?? 9, String);
-        const afMap = ['off', '50', '60'];
+        const afMap = ['off', '50', '60', 'auto'];
         setSegActive('antiflicker', afMap[c.power_line_frequency ?? 0] || 'off');
 
         // Color
@@ -6434,6 +6743,7 @@
         setSlider('#ctl-contrast', '#val-contrast', c.contrast ?? 50, String);
         setSlider('#ctl-saturation', '#val-saturation', c.saturation ?? 50, String);
         setSlider('#ctl-hue', '#val-hue', c.hue ?? 50, String);
+        setSlider('#ctl-gamma', '#val-gamma', c.gamma ?? 100, String);
         setSlider('#ctl-sharpness', '#val-sharpness', c.sharpness ?? 50, String);
 
         // Gestures
@@ -6455,7 +6765,8 @@
         setSlider('#ctl-auto-sleep', '#val-auto-sleep', s.auto_sleep_s ?? 0, formatAutoSleep);
         setSegActive('led', String(s.led ?? 0));
 
-        $('#spec-device').textContent = s.card ? `${s.card} (${s.device || ''})` : (s.device || '--');
+        const camName = s.camera && s.camera.name ? s.camera.name : s.card;
+        $('#spec-device').textContent = camName ? `${camName} (${s.device || ''})` : (s.device || '--');
         $('#spec-firmware').textContent = s.firmware || 'Unknown';
         $('#spec-serial').textContent = s.serial || 'Unknown';
         $('#spec-fps').textContent = s.fps ? `${s.fps} fps` : '--';
@@ -6510,6 +6821,9 @@
 
       function applyFeaturesMeta(meta) {
         if (!meta) return;
+        // An older helper sends no camera: it drives a Meet SE, with every extra. Browser mode has none.
+        state.extras = api.mode === 'helper' ? (meta.camera ? !!meta.camera.extras : true) : false;
+        if (Array.isArray(meta.features) && meta.features.length) state.lastFeatures = meta.features;
         applyModeLayout(meta);
         if (Array.isArray(meta.features)) {
           const map = {
@@ -6524,6 +6838,7 @@
             contrast: '#ctl-contrast',
             saturation: '#ctl-saturation',
             hue: '#ctl-hue',
+            gamma: '#ctl-gamma',
             sharpness: '#ctl-sharpness',
             gain: '#ctl-gain',
             backlight: '#ctl-backlight',
@@ -6545,6 +6860,7 @@
             }
           }
         }
+        $('#hw-notes').hidden = !(Array.isArray(meta.unsupported) && meta.unsupported.length);
         if (Array.isArray(meta.unsupported) && meta.unsupported.length) {
           const ul = $('#unsupported-list');
           ul.innerHTML = '';
@@ -6563,6 +6879,8 @@
         const c = cur.controls || (cur.controls = {});
         const g = cur.gesture || (cur.gesture = {});
         const isOn = (v) => v === 'on';
+        // A webcam can have 0 as a real value (gain 0), so only a missing number takes the fallback.
+        const num = (v, d) => (v !== null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : d);
 
         if ('framing' in byId) cur.framing = isOn(byId.framing) ? 'on (sub-mode 1)' : 'off';
         if ('mirror' in byId) cur.mirror = isOn(byId.mirror);
@@ -6590,17 +6908,18 @@
         if ('focus_mode' in byId) c.focus_automatic_continuous = byId.focus_mode === 'auto' ? 1 : 0;
         if ('focus' in byId) c.focus_absolute = Number(byId.focus) || 0;
         if ('exposure_mode' in byId) c.auto_exposure = byId.exposure_mode === 'manual' ? 1 : 0;
-        if ('exposure' in byId) c.exposure_time_absolute = Number(byId.exposure) || 1;
+        if ('exposure' in byId) c.exposure_time_absolute = num(byId.exposure, 1);
         if ('exposure_compensation' in byId) c.exposure_compensation = Number(byId.exposure_compensation) || 0;
         if ('white_balance_mode' in byId) c.white_balance_automatic = byId.white_balance_mode === 'auto' ? 1 : 0;
-        if ('white_balance' in byId) c.white_balance_temperature = Number(byId.white_balance) || 4800;
-        if ('antiflicker' in byId) c.power_line_frequency = byId.antiflicker === '50' ? 1 : byId.antiflicker === '60' ? 2 : 0;
+        if ('white_balance' in byId) c.white_balance_temperature = num(byId.white_balance, 4800);
+        if ('antiflicker' in byId) c.power_line_frequency = Math.max(0, ['off', '50', '60', 'auto'].indexOf(byId.antiflicker));
         if ('brightness' in byId) c.brightness = Number(byId.brightness) || 0;
         if ('contrast' in byId) c.contrast = Number(byId.contrast) || 0;
         if ('saturation' in byId) c.saturation = Number(byId.saturation) || 0;
         if ('hue' in byId) c.hue = Number(byId.hue) || 0;
+        if ('gamma' in byId) c.gamma = Number(byId.gamma) || 0;
         if ('sharpness' in byId) c.sharpness = Number(byId.sharpness) || 0;
-        if ('gain' in byId) c.gain = Number(byId.gain) || 1;
+        if ('gain' in byId) c.gain = num(byId.gain, 1);
         if ('backlight' in byId) c.backlight_compensation = Number(byId.backlight) || 0;
 
         applyStatus(cur);
@@ -7033,6 +7352,7 @@
       bindSlider('#ctl-contrast', '#val-contrast', 'contrast', 'image', (v) => ['--contrast', String(v)], String);
       bindSlider('#ctl-saturation', '#val-saturation', 'saturation', 'image', (v) => ['--saturation', String(v)], String);
       bindSlider('#ctl-hue', '#val-hue', 'hue', 'image', (v) => ['--hue', String(v)], String);
+      bindSlider('#ctl-gamma', '#val-gamma', 'gamma', 'image', (v) => ['--gamma', String(v)], String);
       bindSlider('#ctl-sharpness', '#val-sharpness', 'sharpness', 'image', (v) => ['--sharpness', String(v)], String);
 
       // 4. Gestures
@@ -7140,13 +7460,11 @@
       });
 
       /* ===================================================================
-         12. Live Camera Preview (prefers device containing "OBSBOT")
+         12. Live Camera Preview (the selected camera, else one containing "OBSBOT", else the default)
          =================================================================== */
 
       const videoEl = $('#cam-video');
       const fallbackEl = $('#cam-fallback');
-      const camSelect = $('#cam-select');
-
       function showFallback(title, text, showRetry = true, mode = 'error') {
         wl.hideNow();
         videoEl.hidden = true;
@@ -7165,23 +7483,141 @@
         }
       }
 
-      async function populateCameraPicker(selectedId) {
-        if (!media() || !media().enumerateDevices) return [];
-        const devs = (await media().enumerateDevices()).filter((d) => d.kind === 'videoinput');
-        if (devs.length > 1) {
-          camSelect.innerHTML = '';
-          devs.forEach((d, i) => {
-            const opt = document.createElement('option');
-            opt.value = d.deviceId;
-            opt.textContent = d.label || `Camera ${i + 1}`;
-            if (d.deviceId === selectedId) opt.selected = true;
-            camSelect.appendChild(opt);
-          });
-          camSelect.hidden = false;
-        } else {
-          camSelect.hidden = true;
+      /* Camera picker: a chip after the quality chip, shown only with two or more cameras. With the helper it lists
+         the helper's cameras, and a pick moves the controls and the preview to that camera. In browser mode it lists
+         the browser's cameras and moves the preview (and so the controls) to the picked one. */
+      const CAMERA_KEY = 'obsbot-camera';
+      const cameraBtn = $('#vp-camera');
+      const cameraPop = $('#camera-pop');
+      const cameraList = $('#cp-list');
+
+      const videoInputs = async () => (media() && media().enumerateDevices
+        ? (await media().enumerateDevices().catch(() => [])).filter((d) => d.kind === 'videoinput') : []);
+
+      // The browser camera of a helper camera. Chrome on Linux ends a USB camera's label with "(vendor:product)";
+      // two cameras of one model are matched in list order. Else the label must contain the camera name.
+      async function deviceIdFor(cam) {
+        if (!cam) return null;
+        const devs = (await videoInputs()).filter((d) => d.label);
+        const usb = cam.usb_id ? devs.filter((d) => d.label.toLowerCase().includes(`(${cam.usb_id.toLowerCase()})`)) : [];
+        if (usb.length) {
+          const twins = state.cameras.filter((c) => c.usb_id === cam.usb_id);
+          return (usb[twins.indexOf(cam)] || usb[0]).deviceId || null;
         }
-        return devs;
+        const byName = devs.find((d) => d.label.toLowerCase().includes(String(cam.name || '').toLowerCase()));
+        return byName ? byName.deviceId || null : null;
+      }
+
+      const selectedCamera = () => state.cameras.find((c) => c.path === state.camera) || null;
+
+      // The entries of the picker: { id, name, note, current }.
+      async function cameraEntries() {
+        if (api.mode === 'helper') {
+          return state.cameras.map((c) => ({ id: c.path, name: c.name, note: c.extras ? 'OBSBOT extras' : c.path, current: c.path === state.camera }));
+        }
+        // Before the first stream the browser hides the labels and ids: no list yet.
+        if (!state.stream) return [];
+        return (await videoInputs()).map((d, i) => ({ id: d.deviceId, name: d.label || `Camera ${i + 1}`, note: '', current: d.deviceId === state.deviceId }));
+      }
+
+      async function renderCameraPicker() {
+        const entries = await cameraEntries();
+        cameraBtn.hidden = entries.length < 2;
+        if (entries.length < 2) { closeCameraPop(); return; }
+        const cur = entries.find((e) => e.current) || entries[0];
+        $('#vp-camera-text').textContent = cur.name;
+        cameraBtn.title = `Camera: ${cur.name}`;
+        cameraBtn.setAttribute('aria-label', `Camera: ${cur.name}`);
+        cameraList.replaceChildren();
+        for (const e of entries) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'qp-res';
+          b.setAttribute('role', 'radio');
+          b.setAttribute('aria-checked', String(e === cur));
+          b.dataset.camera = e.id;
+          b.innerHTML = '<span></span><small></small>';
+          b.firstChild.textContent = e.name;
+          b.lastChild.textContent = e.note;
+          b.addEventListener('click', () => pickCamera(e.id));
+          cameraList.appendChild(b);
+        }
+        if (!cameraPop.hidden) positionCameraPop();
+      }
+
+      function positionCameraPop() {
+        const rect = cameraBtn.getBoundingClientRect();
+        const pop = cameraPop.getBoundingClientRect();
+        const pad = 10;
+        let y = rect.top - pop.height - 8;
+        if (y < pad) y = Math.min(rect.bottom + 8, window.innerHeight - pop.height - pad);
+        const x = Math.max(pad, Math.min(window.innerWidth - pop.width - pad, rect.left));
+        cameraPop.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(Math.max(pad, y))}px, 0)`;
+      }
+
+      function openCameraPop() {
+        hideTooltip();
+        closeQualityPop();
+        cameraPop.hidden = false;
+        cameraBtn.setAttribute('aria-expanded', 'true');
+        positionCameraPop();
+        const sel = $('.qp-res[aria-checked="true"]', cameraPop) || $('.qp-res', cameraPop);
+        if (sel) sel.focus({ preventScroll: true });
+      }
+
+      function closeCameraPop(restoreFocus = false) {
+        if (cameraPop.hidden) return;
+        cameraPop.hidden = true;
+        cameraBtn.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) cameraBtn.focus({ preventScroll: true });
+      }
+
+      cameraBtn.addEventListener('click', () => (cameraPop.hidden ? openCameraPop() : closeCameraPop()));
+      document.addEventListener('pointerdown', (e) => {
+        if (cameraPop.hidden || cameraPop.contains(e.target) || cameraBtn.contains(e.target)) return;
+        closeCameraPop();
+      });
+      window.addEventListener('resize', () => { if (!cameraPop.hidden) positionCameraPop(); });
+      window.addEventListener('scroll', () => { if (!cameraPop.hidden) positionCameraPop(); }, true);
+
+      // Read the helper's cameras and pick the one to drive: the one picked last time if it is still there, else the
+      // helper's default (the OBSBOT, else the first). With one camera no ?camera= is sent, as before 0.2.0.
+      async function loadCameras() {
+        state.cameras = api.mode === 'helper' ? await api.cameras().catch(() => []) : [];
+        const saved = storeGet(CAMERA_KEY);
+        const pick = state.cameras.find((c) => c.path === saved) || state.cameras.find((c) => c.default) || state.cameras[0] || null;
+        state.camera = pick ? pick.path : null;
+        api.setCamera(state.cameras.length > 1 ? state.camera : null);
+        await renderCameraPicker();
+      }
+
+      // A new camera: forget the old one's layout, locks and pending writes, then read the new one.
+      async function pickCamera(id) {
+        closeCameraPop(true);
+        if (api.mode !== 'helper') {
+          if (id !== state.deviceId) await startCamera(id);
+          return;
+        }
+        if (id === state.camera) return;
+        dropPendingSends();
+        state.camera = id;
+        storeSet(CAMERA_KEY, id);
+        api.setCamera(id);
+        state.gen += 1;
+        state.intent.clear();
+        state.failedRules.clear();
+        state.lastFeatures = null;
+        state.layoutSig = '';
+        state.activeProfile = null;
+        await renderCameraPicker();
+        await loadControls();
+        const cam = selectedCamera();
+        showToast(`Camera: ${cam ? cam.name : id}`);
+        // The preview follows the controls, unless the demo shows its simulated stage.
+        if (state.stream || (!api.isMock && wl.enabled && !wl.active)) {
+          const dev = await deviceIdFor(cam);
+          if (dev && dev !== state.deviceId) startCamera(dev);
+        }
       }
 
       /* Preview quality. The camera has no stored frame rate: each app asks for one. This only sets what this
@@ -7311,11 +7747,12 @@
         updateQualityChip();
         if (api.isMock) return;
         clearTimeout(qualityTimer);
-        qualityTimer = setTimeout(() => startCamera(state.deviceId || camSelect.value || null), 200);
+        qualityTimer = setTimeout(() => startCamera(state.deviceId || null), 200);
       }
 
       function openQualityPop() {
         hideTooltip();
+        closeCameraPop();
         qualityPop.hidden = false;
         qualityBtn.setAttribute('aria-expanded', 'true');
         renderQualityPop();
@@ -7354,7 +7791,7 @@
           wl.hideNow();
           showFallback(
             'Preview unavailable',
-            'This browser context does not expose camera capture. Controls still talk to your Meet SE.',
+            'This browser context does not expose camera capture. Controls still talk to your camera.',
             false
           );
           return;
@@ -7362,23 +7799,20 @@
 
         stopStream();
         try {
-          let targetId = preferredDeviceId;
-          if (!targetId && media().enumerateDevices) {
-            const existing = (await media().enumerateDevices()).filter((d) => d.kind === 'videoinput');
-            const obsbot = existing.find((d) => /obsbot/i.test(d.label || ''));
-            if (obsbot && obsbot.deviceId) targetId = obsbot.deviceId;
-          }
+          // The camera to show: the one asked for, else the helper's selected camera, else an OBSBOT, else the default.
+          // Labels exist only after the first permission grant, so the choice is made again once the stream runs.
+          const preferred = async () => (api.mode === 'helper' && state.cameras.length ? await deviceIdFor(selectedCamera()) : null)
+            || ((await videoInputs()).find((d) => /obsbot/i.test(d.label || '')) || {}).deviceId || null;
+          const targetId = preferredDeviceId || await preferred();
 
           let stream = await media().getUserMedia(videoConstraints(targetId));
           const currentTrack = stream.getVideoTracks()[0];
           const currentId = currentTrack && currentTrack.getSettings ? currentTrack.getSettings().deviceId : null;
-          const devs = await populateCameraPicker(currentId);
           if (!preferredDeviceId) {
-            const obsbot = devs.find((d) => /obsbot/i.test(d.label || ''));
-            if (obsbot && obsbot.deviceId && obsbot.deviceId !== currentId) {
+            const want = await preferred();
+            if (want && want !== currentId) {
               stream.getTracks().forEach((t) => t.stop());
-              stream = await media().getUserMedia(videoConstraints(obsbot.deviceId));
-              await populateCameraPicker(obsbot.deviceId);
+              stream = await media().getUserMedia(videoConstraints(want));
             }
           }
 
@@ -7389,6 +7823,7 @@
           videoEl.hidden = false;
           fallbackEl.hidden = true;
           updateQualityChip();
+          renderCameraPicker();
           storeSet(CAM_KEY, '1');
           wl.live();
           if (api.mode === 'browser') {
@@ -7412,9 +7847,9 @@
             showFallback('Camera access denied', 'Allow camera permission in your browser bar to view the live feed. Controls still work.');
           } else if (name === 'NotReadableError' || name === 'AbortError') {
             wl.hideNow();
-            showFallback('Camera is in use', 'Another app holds the OBSBOT video stream. You can still adjust every setting here.');
+            showFallback('Camera is in use', 'Another app holds the video stream. You can still adjust every setting here.');
           } else if (missing) {
-            showFallback('No camera stream found', 'Connect the OBSBOT Meet SE or wake it, then try again.');
+            showFallback('No camera stream found', 'Connect the camera or wake it, then try again.');
           } else {
             wl.hideNow();
             showFallback('Preview paused', 'Could not open the live video feed right now. Settings remain active.');
@@ -7440,8 +7875,7 @@
       if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(measureStrip)).observe(stripEl);
       measureStrip();
 
-      $('#btn-retry-cam').addEventListener('click', () => startCamera(camSelect.value || null));
-      camSelect.addEventListener('change', () => startCamera(camSelect.value));
+      $('#btn-retry-cam').addEventListener('click', () => startCamera(state.deviceId || null));
       window.addEventListener('beforeunload', stopStream);
 
       /* ===================================================================
@@ -7494,10 +7928,10 @@
         const copyLabel = $('#wl-copy-label');
         const status = $('#wl-live-status');
         const COPY = {
-          'first-visit': { h: 'Control your OBSBOT Meet SE in the browser.', d: '', cta: 'Allow camera', say: 'ObsVision is ready. Select Allow camera to start.' },
-          'helper-ready': { h: 'Control your OBSBOT Meet SE in the browser.', d: '', cta: 'Allow camera', say: 'Full mode is ready: the Linux helper was found. Select Allow camera to start.' },
+          'first-visit': { h: 'Control your webcam in the browser.', d: 'Extra features for OBSBOT Meet SE: auto framing, HDR, gestures, audio.', cta: 'Allow camera', say: 'ObsVision is ready. Select Allow camera to start.' },
+          'helper-ready': { h: 'Control your webcam in the browser.', d: 'Extra features for OBSBOT Meet SE: auto framing, HDR, gestures, audio.', cta: 'Allow camera', say: 'Full mode is ready: the Linux helper was found. Select Allow camera to start.' },
           denied: { h: 'Camera access is blocked.', d: 'Allow camera permission in your browser to open the live preview.', cta: 'Try again', say: 'Camera access is blocked. Allow the camera in the browser site settings, then try again.' },
-          'no-camera': { h: 'No camera found.', d: 'Connect your OBSBOT Meet SE and check again.', cta: 'Check again', say: 'No camera found. Connect your OBSBOT Meet SE and select Check again.' },
+          'no-camera': { h: 'No camera found.', d: 'Connect a webcam and check again.', cta: 'Check again', say: 'No camera found. Connect a webcam and select Check again.' },
         };
         // intent: what the user needs to do ('first', 'denied', 'no-camera'); null when the welcome is not up.
         let intent = null;
@@ -7615,7 +8049,7 @@
         cta.addEventListener('click', async () => {
           cta.disabled = true;
           cta.setAttribute('aria-busy', 'true');
-          try { await startCamera(camSelect.value || null); } finally {
+          try { await startCamera(state.deviceId || null); } finally {
             if (intent !== null) { cta.disabled = false; cta.removeAttribute('aria-busy'); }
           }
         });
@@ -7694,37 +8128,73 @@
         btn.addEventListener('click', () => { if (isHelperOnly(btn)) peekHint(); });
       }
 
-      // Show, hide or dim every control for the running adapter. `meta` is the features list; it runs on every read
-      // and does its work only when the mode or the list of features changed.
+      // The browser camera is an OBSBOT: its extras stay in sight, dimmed, with the tip to install the helper.
+      // Any other browser camera shows only what it has.
+      const browserObsbot = () => {
+        // The track the browser adapter drives (in the demo, its fake track), else the preview's.
+        const t = api._browserTrack() || (state.stream && state.stream.getVideoTracks()[0]);
+        return /obsbot/i.test((t && t.label) || '');
+      };
+
+      // Show, hide or dim every control for the running adapter and camera. `meta` is the features list; it runs on
+      // every read and does its work only when the mode, the camera or the list of features changed.
+      // Helper mode: a control shows only when the camera has its feature, so a webcam has no OBSBOT controls.
+      // An empty list (the first read failed) shows every control. Categories left with no control are hidden.
       function applyModeLayout(meta) {
-        const ids = new Set(((meta && meta.features) || []).map((f) => f.id));
-        const sig = `${api.mode}:${[...ids].join()}`;
+        const feats = (meta && meta.features) || [];
+        const ids = new Set(feats.map((f) => f.id));
+        const browser = api.mode === 'browser';
+        const dimExtras = browser && browserObsbot();
+        const sig = `${api.mode}:${state.extras}:${dimExtras}:${feats.map((f) => `${f.id}=${(f.options || []).map((o) => o.value)}`).join()}`;
         if (sig === state.layoutSig) return;
         state.layoutSig = sig;
-        const browser = api.mode === 'browser';
         document.documentElement.dataset.mode = api.mode;
+        const known = ids.size > 0;
+        const hasAny = (key) => (CTL_FEATURES[key] || [key]).some((id) => ids.has(id));
 
         for (const ctl of $$('.cat-card .ctl[data-ctl]')) {
           const key = ctl.dataset.ctl;
           if (!browser) {
-            ctl.hidden = key === 'exposure_compensation'; // only a browser camera has it
+            ctl.hidden = known ? !hasAny(key) : ['exposure_compensation', 'gamma'].includes(key);
             setHelperOnlyCtl(ctl, false);
           } else if (BROWSER_CTLS.includes(key)) {
-            ctl.hidden = !(CTL_FEATURES[key] || [key]).some((id) => ids.has(id));
+            ctl.hidden = !hasAny(key);
             setHelperOnlyCtl(ctl, false);
           } else {
-            ctl.hidden = false;
-            setHelperOnlyCtl(ctl, true);
+            ctl.hidden = !dimExtras || key === 'gamma';
+            setHelperOnlyCtl(ctl, dimExtras);
           }
         }
+        // Menu options: only the values this camera's driver lists (anti-flicker "Auto" on some webcams).
+        for (const f of feats) {
+          if (f.type !== 'segmented' || !Array.isArray(f.options)) continue;
+          const vals = new Set(f.options.map((o) => String(o.value)));
+          for (const btn of $$(`.seg-btn[data-seg="${f.id}"]`)) btn.hidden = !vals.has(btn.dataset.val);
+        }
+        if (!known) for (const btn of $$('.seg-btn[data-seg="antiflicker"][data-val="auto"]')) btn.hidden = true;
         for (const sec of $$('.cat-card .ctl-section')) {
           const ctls = $$('.ctl', sec);
           sec.hidden = ctls.length > 0 && ctls.every((c) => c.hidden);
         }
-        for (const t of $$('.quick-tile, .profile-chip-save')) setHelperOnlyBtn(t, browser);
-        $('#spec-firmware').closest('.spec-item').hidden = browser;
-        $('#spec-serial').closest('.spec-item').hidden = browser;
-        $('#hw-notes').hidden = browser;
+        // The quick dock holds OBSBOT toggles only.
+        const tiles = { 'quick-framing': 'framing', 'quick-hdr': 'hdr', 'quick-mirror': 'mirror', 'quick-power': 'power' };
+        for (const [id, fid] of Object.entries(tiles)) {
+          const t = $(`#${id}`);
+          t.hidden = browser ? !dimExtras : known && !ids.has(fid);
+          setHelperOnlyBtn(t, browser);
+        }
+        $('#quick-dock').hidden = $$('.quick-tile').every((t) => t.hidden);
+        for (const t of $$('.profile-chip-save')) setHelperOnlyBtn(t, browser);
+        $('#spec-firmware').closest('.spec-item').hidden = browser || !state.extras;
+        $('#spec-serial').closest('.spec-item').hidden = browser || !state.extras;
+        if (browser || !state.extras) $('#hw-notes').hidden = true;
+        // A category with no control left disappears; Device stays for the camera name and stream.
+        for (const card of $$('.cat-card')) {
+          if (card.dataset.cat === 'device') continue;
+          card.hidden = $$('.ctl[data-ctl]', card).every((c) => c.hidden);
+        }
+        refreshCategories();
+        measureStrip();
         updateHint();
       }
 
@@ -7833,12 +8303,13 @@
         }, 6000);
       }
 
-      function switchToHelper(base) {
+      async function switchToHelper(base) {
         clearInterval(watchTimer);
         api.use('helper', base);
         applyModeLayout({ features: [] }); // every control back to normal, also if the first read fails
         wl.settle(); // a welcome that is up now says Full mode
         updateHint();
+        await loadCameras();
         loadControls();
         showToast('Helper found: all controls are on');
       }
@@ -7860,13 +8331,14 @@
         if (welcome) wl.show(welcome, true); // the helper search may still run: the install line and the badge wait for it
         const found = await detectMode();
         api.use(found.mode, found.base);
+        await loadCameras();
         wl.settle();
 
         if (api.isMock) setConn('mock', 'Demo');
         if (api.isMock && !wl.enabled) {
           showFallback(
             'Simulated preview',
-            'Demo mode is active. Adjust zoom, aim, color, framing, or sleep to see live feedback.',
+            'Demo mode is active. Change a setting to see live feedback.',
             true,
             'mock'
           );
@@ -7888,6 +8360,7 @@
       if (api.isMock) {
         window.__test = {
           api, wl, welcomeMock, needsWelcome, migrateKey, undoPlan, detectMode, probeHelper, helperUrlFrom, zoomLabel, switchToHelper, updateHint,
+          state, pickCamera, loadCameras, loadControls, deviceIdFor, visibleCats,
           idle: () => !api.busy() && state.timers.size === 0 && !resetBusy,
         };
       }

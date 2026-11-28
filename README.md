@@ -1,7 +1,7 @@
 <!-- readme: kind=app -->
 # ObsVision
 
-ObsVision is a web page that controls the OBSBOT Meet SE webcam on Linux.
+ObsVision is a web page that controls your webcam on Linux, with extra features for the OBSBOT Meet SE.
 It is an independent, unofficial project, not affiliated with, endorsed by or supported by OBSBOT.
 OBSBOT and Meet SE are trademarks of their owners.
 
@@ -10,15 +10,15 @@ OBSBOT and Meet SE are trademarks of their owners.
 ## Status
 
 Active.
-Version 0.1.1, tested on Chrome with a Meet SE on 2026-11-24.
+Version 0.2.0; browser mode tested on Chrome with a Meet SE on 2026-11-24.
 
 ## Features
 
 - Browser mode needs no install.
 - It shows the controls Chrome reports for your camera: zoom, pan, tilt, focus, exposure, white balance, brightness, contrast, saturation and sharpness.
-- Helper mode adds auto framing, HDR, gestures, microphone settings, sleep, the LED and saved profiles.
-- The helper is a small program on your computer.
-- The page finds the helper on `http://127.0.0.1:8737`.
+- Helper mode adds every control the camera driver reports, saved profiles and a camera picker.
+- On an OBSBOT Meet SE, helper mode adds auto framing, HDR, gestures, microphone settings, sleep and the LED.
+- The helper is a small program on your computer; the page finds it on `http://127.0.0.1:8737`.
 - Light and dark themes, and a layout that fits a phone-width window.
 
 ![The ObsVision controls in light mode, with the demo preview, quick toggles and control cards.](docs/images/controls-light.png)
