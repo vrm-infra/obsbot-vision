@@ -6,7 +6,7 @@ The [releases](https://github.com/vrm-infra/obsbot-vision/releases) of this repo
 - `obsbot_<version>_amd64.deb` and `obsbot_<version>_arm64.deb`: Debian and Ubuntu packages. They install `/usr/bin/obsbot` and a systemd user unit.
 - `SHA256SUMS`: the checksums of all files above.
 
-Start the packaged service with:
+Start the packaged service with (optional: the install script's launcher runs `obsbot tray` instead):
 
 ```bash
 systemctl --user enable --now obsbot.service

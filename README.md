@@ -28,7 +28,7 @@ Version 0.2.0; browser mode tested on Chrome with a Meet SE on 2026-11-24.
 ## Quick start
 
 Open <https://vrm-infra.github.io/obsbot-vision/> in Chrome and allow the camera.
-For helper mode, install the helper on Linux (x86_64 or aarch64, with systemd).
+For helper mode, install the helper on Linux (x86_64 or aarch64).
 No sudo is needed.
 
 ```bash
@@ -37,7 +37,9 @@ curl -fsSL https://vrm-infra.github.io/obsbot-vision/install.sh | sh
 
 The script downloads the binary from the latest release of this repository.
 It checks the SHA-256 against `SHA256SUMS` from the same release.
-It installs `~/.local/bin/obsbot` and starts it at login as a systemd user service.
+It installs `~/.local/bin/obsbot` and adds the ObsVision launcher to the app grid.
+The launcher starts the helper with an icon in the top bar.
+To start the helper at every login instead, run `obsbot service install` (needs systemd).
 
 ## Layout
 

@@ -6,7 +6,8 @@
 #
 # It downloads the binary for your CPU from the latest release of vrm-infra/obsbot-vision,
 # checks its SHA-256 against the release's SHA256SUMS, installs it to ~/.local/bin/obsbot
-# and starts it at login as a systemd user service on http://127.0.0.1:8737.
+# and adds the ObsVision launcher to the app grid. The launcher starts the helper with an
+# icon in the top bar (obsbot tray). Run `obsbot service install` to start it at every login.
 #
 # Test hook: OBSBOT_VISION_BASE_URL replaces the release download URL.
 set -eu
@@ -23,7 +24,7 @@ die() { printf 'obsbot-vision: %s\n' "$*" >&2; exit 1; }
 usage() {
     say "Usage: install.sh [--uninstall]"
     say "  (no option)   install or update the helper for your user"
-    say "  --uninstall   stop the service and remove the helper"
+    say "  --uninstall   remove the launcher, stop the service and remove the helper"
 }
 
 fetch() { # fetch URL FILE
@@ -48,6 +49,7 @@ sha256_of() {
 
 uninstall() {
     if [ -x "$BIN" ]; then
+        "$BIN" desktop uninstall </dev/null || say "Could not remove the launcher; delete ~/.local/share/applications/obsvision.desktop"
         "$BIN" service uninstall </dev/null || say "Could not remove the service; run: systemctl --user disable --now obsbot.service"
         rm -f "$BIN"
         say "Removed $BIN."
@@ -85,28 +87,27 @@ install_helper() {
     mv -f "$BIN.new" "$BIN"
     say "Installed $BIN."
 
-    if ! command -v systemctl >/dev/null 2>&1; then
-        say "No systemd here, so the helper does not start by itself. Start it with: $BIN serve"
-        exit 1
+    "$BIN" desktop install </dev/null || say "The helper is installed, but the launcher was not added. Start the helper with: $BIN tray"
+    # An update must restart a service that runs the old binary. A new install adds no service.
+    if command -v systemctl >/dev/null 2>&1 && systemctl --user is-active --quiet obsbot.service; then
+        "$BIN" service install </dev/null || say "The service did not restart. Run: systemctl --user restart obsbot.service"
     fi
-    "$BIN" service install </dev/null || {
-        say "The helper is installed, but its service did not start. Start it by hand with: $BIN serve"
-        exit 1
-    }
 
     case ":$PATH:" in
         *":$BIN_DIR:"*) ;;
         *)
             say ""
             say "Note: $BIN_DIR is not in your PATH, so the 'obsbot' command is not found yet."
-            say "The service works anyway. To use the command, add this line to ~/.profile and log in again:"
+            say "The launcher works anyway. To use the command, add this line to ~/.profile and log in again:"
             say "  export PATH=\"\$HOME/.local/bin:\$PATH\""
             ;;
     esac
 
     say ""
-    say "Done. The helper runs on http://127.0.0.1:8737 and starts at every login."
-    say "Open $PAGE"
+    say "Done. Open ObsVision from the app grid: it starts the helper with an icon in the top bar."
+    say "Or run: $BIN tray"
+    say "To start the helper at every login instead, run: $BIN service install"
+    say "Page: $PAGE"
     say "Remove it again with: curl -fsSL ${PAGE}install.sh | sh -s -- --uninstall"
 }
 
